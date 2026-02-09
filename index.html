@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Трекер воды</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e6f7ff 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 120, 200, 0.1);
+            padding: 30px;
+            margin-top: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #1e90ff;
+            font-weight: 700;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-weight: 400;
+            font-size: 1.1rem;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            justify-content: center;
+        }
+        
+        .water-visualization {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .glass-container {
+            position: relative;
+            width: 180px;
+            height: 300px;
+            margin-bottom: 30px;
+        }
+        
+        .glass {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(224, 247, 255, 0.7);
+            border: 4px solid #1e90ff;
+            border-bottom: 8px solid #1e90ff;
+            border-radius: 0 0 40px 40px;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .water-fill {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: linear-gradient(to top, #1e90ff, #87cefa);
+            transition: height 0.5s ease-in-out;
+            height: 0%;
+            border-radius: 0 0 36px 36px;
+            z-index: 2;
+        }
+        
+        .glass-details {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 10px 0;
+            z-index: 3;
+        }
+        
+        .glass-mark {
+            width: 100%;
+            height: 1px;
+            background-color: rgba(30, 144, 255, 0.3);
+        }
+        
+        .checklist-section {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .checklist-title {
+            color: #1e90ff;
+            font-weight: 600;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .checklist {
+            list-style-type: none;
+        }
+        
+        .checklist-item {
+            background-color: #f8fdff;
+            border: 2px solid #d1ebff;
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-start;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .checklist-item:hover {
+            background-color: #f0f9ff;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(30, 144, 255, 0.1);
+        }
+        
+        .checklist-item.completed {
+            background-color: #e6f7ff;
+            border-color: #1e90ff;
+            text-decoration: line-through;
+            color: #1e90ff;
+        }
+        
+        .checkmark {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #1e90ff;
+            margin-right: 15px;
+            position: relative;
+            flex-shrink: 0;
+            margin-top: 0;
+        }
+        
+        .checklist-item.completed .checkmark {
+            background-color: #1e90ff;
+        }
+        
+        .checklist-item.completed .checkmark::after {
+            content: '';
+            position: absolute;
+            left: 7px;
+            top: 3px;
+            width: 6px;
+            height: 10px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+        
+        .cup-content {
+            display: flex;
+            align-items: flex-start;
+            flex-wrap: nowrap;
+            white-space: nowrap;
+            overflow: hidden;
+            width: 100%;
+        }
+        
+        .cup-number {
+            font-weight: 600;
+            color: #1e90ff;
+            margin-right: 8px;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+        
+        .cup-description {
+            white-space: normal;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            word-break: break-word;
+            flex: 1;
+            min-width: 0; /* Важно для правильной работы flexbox с text-overflow */
+        }
+        
+        .progress-section {
+            width: 100%;
+            margin-top: 30px;
+            text-align: center;
+        }
+        
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background-color: #e6f7ff;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #87cefa, #1e90ff);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .encouragement {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #1e90ff;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            background-color: #1e90ff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn:hover {
+            background-color: #0b7dda;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(30, 144, 255, 0.3);
+        }
+        
+        .btn-reset {
+            background-color: #ff6b6b;
+        }
+        
+        .btn-reset:hover {
+            background-color: #ff5252;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+        }
+        
+        .icon {
+            margin-right: 8px;
+            font-size: 1.1rem;
+        }
+        
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #888;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .main-content {
+                gap: 30px;
+            }
+            
+            .glass-container {
+                width: 150px;
+                height: 250px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .checklist-item {
+                padding: 15px;
+            }
+            
+            .cup-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .cup-number {
+                margin-bottom: 5px;
+                white-space: nowrap;
+            }
+            
+            .cup-description {
+                white-space: normal;
+                width: 100%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 15px;
+                border-radius: 15px;
+            }
+            
+            h1 {
+                font-size: 1.6rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .checklist-item {
+                padding: 12px 15px;
+            }
+            
+            .checkmark {
+                width: 22px;
+                height: 22px;
+                margin-right: 12px;
+            }
+            
+            .cup-number {
+                font-size: 0.95rem;
+            }
+            
+            .cup-description {
+                font-size: 0.95rem;
+            }
+            
+            .encouragement {
+                font-size: 1.2rem;
+                padding: 8px;
+                min-height: 50px;
+            }
+        }
+        
+        /* Специальные стили для очень узких экранов */
+        @media (max-width: 360px) {
+            .cup-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .cup-number {
+                margin-bottom: 4px;
+            }
+            
+            .checklist-item {
+                padding: 10px 12px;
+            }
+            
+            .checkmark {
+                width: 20px;
+                height: 20px;
+                margin-right: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Трекер воды</h1>
+            <p class="subtitle">Отслеживайте количество выпитой воды в течение дня</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="water-visualization">
+                <div class="glass-container">
+                    <div class="glass">
+                        <div class="water-fill" id="waterFill"></div>
+                    </div>
+                    <div class="glass-details">
+                        <div class="glass-mark"></div>
+                        <div class="glass-mark"></div>
+                        <div class="glass-mark"></div>
+                        <div class="glass-mark"></div>
+                        <div class="glass-mark"></div>
+                    </div>
+                </div>
+                <div class="progress-info">
+                    <span>Цель: 5 стаканов</span>
+                    <span id="progressText">Выпито: 0/5</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+            
+            <div class="checklist-section">
+                <h2 class="checklist-title">Чек-лист выпитой воды</h2>
+                <ul class="checklist" id="checklist">
+                    <li class="checklist-item" data-id="1">
+                        <span class="checkmark"></span>
+                        <div class="cup-content">
+                            <span class="cup-number">Стакан 1:</span>
+                            <span class="cup-description">Утренний стакан воды после пробуждения</span>
+                        </div>
+                    </li>
+                    <li class="checklist-item" data-id="2">
+                        <span class="checkmark"></span>
+                        <div class="cup-content">
+                            <span class="cup-number">Стакан 2:</span>
+                            <span class="cup-description">Стакан воды перед завтраком</span>
+                        </div>
+                    </li>
+                    <li class="checklist-item" data-id="3">
+                        <span class="checkmark"></span>
+                        <div class="cup-content">
+                            <span class="cup-number">Стакан 3:</span>
+                            <span class="cup-description">Стакан воды в обеденное время</span>
+                        </div>
+                    </li>
+                    <li class="checklist-item" data-id="4">
+                        <span class="checkmark"></span>
+                        <div class="cup-content">
+                            <span class="cup-number">Стакан 4:</span>
+                            <span class="cup-description">Стакан воды после обеда</span>
+                        </div>
+                    </li>
+                    <li class="checklist-item" data-id="5">
+                        <span class="checkmark"></span>
+                        <div class="cup-content">
+                            <span class="cup-number">Стакан 5:</span>
+                            <span class="cup-description">Вечерний стакан воды перед сном</span>
+                        </div>
+                    </li>
+                </ul>
+                
+                <div class="encouragement" id="encouragement">
+                    Начните свой день со стакана воды!
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn" id="resetBtn">
+                <span class="icon">↺</span> Сбросить прогресс
+            </button>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Пейте воду и будьте здоровы! | Трекер воды © 2023</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Элементы DOM
+            const checklistItems = document.querySelectorAll('.checklist-item');
+            const waterFill = document.getElementById('waterFill');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            const encouragement = document.getElementById('encouragement');
+            const resetBtn = document.getElementById('resetBtn');
+            
+            // Сообщения для поощрения
+            const encouragementMessages = [
+                "Начните свой день со стакана воды!",
+                "Отлично! Первый стакан выпит!",
+                "Так держать! Уже два стакана!",
+                "Вы на полпути к цели! Три стакана!",
+                "Еще немного! Четыре стакана уже выпито!",
+                "Поздравляем! Вы достигли дневной нормы воды!"
+            ];
+            
+            // Инициализация состояния
+            let completedCups = 0;
+            const totalCups = 5;
+            
+            // Загрузка сохраненного состояния из localStorage
+            loadProgress();
+            
+            // Обработчики событий для элементов чек-листа
+            checklistItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const cupId = this.getAttribute('data-id');
+                    const isCompleted = this.classList.contains('completed');
+                    
+                    if (!isCompleted) {
+                        // Отмечаем стакан как выпитый
+                        this.classList.add('completed');
+                        completedCups++;
+                    } else {
+                        // Отменяем отметку
+                        this.classList.remove('completed');
+                        completedCups--;
+                    }
+                    
+                    // Обновляем визуализацию
+                    updateWaterVisualization();
+                    updateProgress();
+                    updateEncouragement();
+                    saveProgress();
+                });
+            });
+            
+            // Обработчик для кнопки сброса
+            resetBtn.addEventListener('click', function() {
+                resetProgress();
+            });
+            
+            // Функция обновления визуализации воды в стакане
+            function updateWaterVisualization() {
+                const fillPercentage = (completedCups / totalCups) * 100;
+                waterFill.style.height = `${fillPercentage}%`;
+            }
+            
+            // Функция обновления прогресс-бара
+            function updateProgress() {
+                const progressPercentage = (completedCups / totalCups) * 100;
+                progressFill.style.width = `${progressPercentage}%`;
+                progressText.textContent = `Выпито: ${completedCups}/${totalCups}`;
+            }
+            
+            // Функция обновления сообщения поощрения
+            function updateEncouragement() {
+                encouragement.textContent = encouragementMessages[completedCups];
+                
+                // Добавляем анимацию появления
+                encouragement.style.opacity = 0;
+                setTimeout(() => {
+                    encouragement.style.opacity = 1;
+                }, 100);
+            }
+            
+            // Функция сброса прогресса
+            function resetProgress() {
+                // Сбрасываем состояние
+                completedCups = 0;
+                
+                // Снимаем отметки со всех стаканов
+                checklistItems.forEach(item => {
+                    item.classList.remove('completed');
+                });
+                
+                // Обновляем визуализацию
+                updateWaterVisualization();
+                updateProgress();
+                updateEncouragement();
+                
+                // Очищаем сохраненные данные
+                localStorage.removeItem('waterTrackerProgress');
+                
+                // Анимация кнопки сброса
+                resetBtn.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    resetBtn.style.transform = 'scale(1)';
+                }, 200);
+            }
+            
+            // Функция сохранения прогресса в localStorage
+            function saveProgress() {
+                const progress = [];
+                checklistItems.forEach(item => {
+                    progress.push(item.classList.contains('completed'));
+                });
+                
+                localStorage.setItem('waterTrackerProgress', JSON.stringify(progress));
+            }
+            
+            // Функция загрузки прогресса из localStorage
+            function loadProgress() {
+                const savedProgress = localStorage.getItem('waterTrackerProgress');
+                
+                if (savedProgress) {
+                    const progress = JSON.parse(savedProgress);
+                    
+                    checklistItems.forEach((item, index) => {
+                        if (progress[index]) {
+                            item.classList.add('completed');
+                            completedCups++;
+                        }
+                    });
+                    
+                    // Обновляем визуализацию
+                    updateWaterVisualization();
+                    updateProgress();
+                    updateEncouragement();
+                }
+            }
+            
+            // Адаптивная обработка переносов текста
+            function handleTextWrapping() {
+                const checklistItems = document.querySelectorAll('.checklist-item');
+                const screenWidth = window.innerWidth;
+                
+                checklistItems.forEach(item => {
+                    const cupContent = item.querySelector('.cup-content');
+                    const cupNumber = item.querySelector('.cup-number');
+                    const cupDescription = item.querySelector('.cup-description');
+                    
+                    // Для узких экранов делаем вертикальное расположение
+                    if (screenWidth < 768) {
+                        cupContent.style.flexDirection = 'column';
+                        cupContent.style.alignItems = 'flex-start';
+                        cupNumber.style.marginBottom = '5px';
+                        cupNumber.style.whiteSpace = 'nowrap';
+                    } else {
+                        // Для широких экранов делаем горизонтальное расположение
+                        cupContent.style.flexDirection = 'row';
+                        cupContent.style.alignItems = 'flex-start';
+                        cupNumber.style.marginBottom = '0';
+                        cupNumber.style.whiteSpace = 'nowrap';
+                    }
+                });
+            }
+            
+            // Вызываем при загрузке и изменении размера окна
+            handleTextWrapping();
+            window.addEventListener('resize', handleTextWrapping);
+        });
+    </script>
+</body>
+</html>
